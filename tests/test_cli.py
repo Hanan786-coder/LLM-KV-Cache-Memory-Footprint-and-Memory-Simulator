@@ -35,6 +35,14 @@ class TestCLI(unittest.TestCase):
         _, out, _ = run("budget", "llama2-70b", "a100-80gb")
         self.assertIn("OUT OF MEMORY", out)
 
+    def test_missing_csv_directory_reports_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "missing" / "result.csv"
+            code, _, err = run("kv", "llama-7b", "--csv", str(path))
+            self.assertEqual(code, 2)
+            self.assertIn("error:", err)
+            self.assertIn("result.csv", err)
+
     def test_csv_export_has_raw_numbers(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "sweep.csv"
